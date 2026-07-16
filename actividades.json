@@ -1,9 +1,7 @@
 [
-  { "id": "coord_convivencia", "nombre": "Coordinación de Convivencia" },
-  { "id": "extraescolares", "nombre": "Organización de actividades extraescolares" },
-  { "id": "erasmus", "nombre": "Proyecto Erasmus+" },
-  { "id": "biblioteca", "nombre": "Biblioteca y fomento de la lectura" },
+  { "id": "guard_recreo", "nombre": "Guardias de recreo" },
+  { "id": "proyectos", "nombre": "Proyectos centro (1 hora)" },
+  { "id": "erasmus_actividades", "nombre": "Proyecto Erasmus+ (participación Actividades)" },
+  { "id": "erasmus_viajar", "nombre": "Proyecto Erasmus+ (participación en Viajes)" },  
   { "id": "deportivas", "nombre": "Actividades deportivas del centro" },
-  { "id": "digitalizacion", "nombre": "Plan de digitalización" },
-  { "id": "revista", "nombre": "Revista / redes sociales del centro" }
 ]
