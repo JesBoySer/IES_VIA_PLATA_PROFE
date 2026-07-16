@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preferencias y actividades · IES Vía de la Plata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF9F4;
+    --paper-line:#D9E1E8;
+    --surface:#FFFFFF;
+    --border:#E3E0D4;
+    --ink:#1C2430;
+    --ink-soft:#5B6472;
+    --ink-faint:#9AA2AC;
+    --mark-x:#B23A2E;
+    --mark-x-bg:#F7E7E4;
+    --mark-zero:#2C5C8A;
+    --mark-zero-bg:#E6EDF4;
+    --success:#3F7A5C;
+    --success-bg:#E8F1EC;
+    --danger:#B23A2E;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, var(--paper-line) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, var(--paper-line) 0 1px, transparent 1px 28px),
+      var(--paper);
+    background-attachment:local;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding:40px 16px 80px;
+  }
+  .sheet{
+    max-width:760px;
+    margin:0 auto;
+    background:var(--surface);
+    border:1px solid var(--border);
+    box-shadow:0 1px 2px rgba(28,36,48,0.04), 0 12px 32px -16px rgba(28,36,48,0.18);
+  }
+  .letterhead{
+    padding:32px 40px 24px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:26px;
+    line-height:1.25;
+    margin:0;
+    color:var(--ink);
+  }
+  .course-tag{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    border:1px solid var(--ink);
+    padding:6px 12px;
+    white-space:nowrap;
+    color:var(--ink);
+  }
+  .intro{
+    padding:20px 40px 0;
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--ink-soft);
+  }
+  .section{
+    padding:28px 40px;
+    border-bottom:1px dashed var(--border);
+  }
+  .section:last-of-type{border-bottom:none;}
+  .section-label{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:0 0 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .section-label::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--border);
+  }
+  .field-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-bottom:14px;
+  }
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+  .field input{
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s;
+    width:100%;
+  }
+  .field input:focus{border-color:var(--ink);}
+  .depto-badge{
+    display:inline-block;
+    margin-top:4px;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    padding:5px 10px;
+    border-radius:var(--radius);
+    background:var(--accent-bg,#E6EDF4);
+    color:var(--mark-zero);
+    border:1px solid var(--mark-zero);
+  }
+  .depto-badge.unknown{
+    background:var(--paper);
+    color:var(--ink-faint);
+    border:1px dashed var(--ink-faint);
+  }
+
+  .grid-help{font-size:13px;color:var(--ink-soft);line-height:1.6;margin:0 0 16px;}
+  .grid-help b{color:var(--ink);}
+  .pref-table-wrap{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    margin:0 -4px;
+    padding:4px 4px 8px;
+    border-radius:var(--radius);
+  }
+  .pref-table{
+    width:100%;
+    min-width:480px;
+    border-collapse:collapse;
+    table-layout:fixed;
+  }
+  .pref-table th{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    font-weight:400;
+    padding:6px 2px 10px;
+    text-align:center;
+  }
+  .pref-table th:first-child{text-align:left;width:40px;}
+  .pref-table td{padding:3px;text-align:center;}
+  .hour-label{
+    font-family:'Space Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    text-align:left !important;
+    padding-left:2px !important;
+    white-space:nowrap;
+  }
+  .mark-cell{
+    width:100%;
+    aspect-ratio:1/0.9;
+    min-height:38px;
+    box-sizing:border-box;
+    border:1.5px solid var(--border);
+    border-radius:var(--radius);
+    background:var(--surface);
+    cursor:pointer;
+    font-family:'Space Mono',monospace;
+    font-size:clamp(13px,4vw,17px);
+    font-weight:700;
+    color:transparent;
+    transition:transform .1s ease, border-color .15s, background .15s;
+    position:relative;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .mark-cell:hover{border-color:var(--ink-faint);}
+  .mark-cell:active{transform:scale(0.92);}
+  .mark-cell.x{
+    color:var(--mark-x);
+    background:var(--mark-x-bg);
+    border-color:var(--mark-x);
+    transform:rotate(-3deg);
+  }
+  .mark-cell.zero{
+    color:var(--mark-zero);
+    background:var(--mark-zero-bg);
+    border-color:var(--mark-zero);
+    transform:rotate(2deg);
+  }
+  .counters{
+    display:flex;
+    gap:24px;
+    margin-top:18px;
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    flex-wrap:wrap;
+  }
+  .counter{display:flex;align-items:center;gap:8px;}
+  .counter .dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  .counter.x .dot{background:var(--mark-x);}
+  .counter.zero .dot{background:var(--mark-zero);}
+  .counter .val{font-weight:700;}
+  .counter .val.ok{color:var(--success);}
+  .counter .val.bad{color:var(--danger);}
+
+  .activ-list{display:flex;flex-direction:column;gap:2px;}
+  .activ-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 4px;
+    border-bottom:1px solid var(--border);
+    cursor:pointer;
+  }
+  .activ-item:last-child{border-bottom:none;}
+  .activ-item input[type="checkbox"]{
+    width:20px;height:20px;flex-shrink:0;accent-color:var(--ink);cursor:pointer;
+  }
+  .activ-item label{font-size:14.5px;color:var(--ink);cursor:pointer;}
+
+  textarea{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+    resize:vertical;
+    min-height:70px;
+  }
+  textarea:focus{border-color:var(--ink);}
+
+  .footer{
+    padding:24px 40px 32px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .save-note{
+    font-family:'Space Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .btn{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    letter-spacing:0.03em;
+    padding:11px 16px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    border:1px solid var(--ink);
+    background:var(--surface);
+    color:var(--ink);
+    touch-action:manipulation;
+  }
+  .btn:hover{background:var(--paper);}
+
+  .admin-toggle{
+    max-width:760px;margin:24px auto 0;
+    text-align:center;
+  }
+  .admin-toggle a{
+    font-family:'Space Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+    text-decoration:none;
+  }
+  .admin-toggle a:hover{color:var(--ink-soft);}
+
+  @media (max-width:640px){
+    .pref-table{min-width:420px;}
+    .pref-table th{padding:4px 0 8px;font-size:11px;}
+    .pref-table td{padding:2px;}
+    .hour-label{font-size:11px;}
+    .mark-cell{min-height:44px;font-size:16px;}
+    .letterhead{padding:20px 16px 16px;}
+    .intro{padding:16px 16px 0;font-size:14px;}
+    .section{padding:20px 16px;}
+    .footer{padding:16px 16px 24px;}
+    h1{font-size:20px;}
+    .course-tag{font-size:11px;padding:4px 10px;}
+    .field-row{grid-template-columns:1fr;gap:12px;}
+    .field input{font-size:16px;padding:12px 14px;}
+    .counters{gap:12px;font-size:12px;}
+    .grid-help{font-size:12.5px;}
+    textarea{font-size:16px;padding:12px 14px;}
+    .activ-item label{font-size:14px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .mark-cell{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="letterhead">
+    <div>
+      <p class="eyebrow">IES Vía de la Plata · Guijuelo</p>
+      <h1>Preferencias y actividades</h1>
+    </div>
+    <div class="course-tag">CURSO 2025–26</div>
+  </div>
+
+  <p class="intro">Indica tu disponibilidad horaria y tu participación en las actividades del centro. El reparto de materias y horas lo gestiona cada jefe de departamento por separado. Tus respuestas se guardan automáticamente.</p>
+
+  <div class="section">
+    <p class="section-label">Datos de contacto</p>
+    <div class="field-row">
+      <div class="field">
+        <label for="fNombre">Nombre y apellidos</label>
+        <input type="text" id="fNombre" list="profesoresList" placeholder="Nombre completo" autocomplete="off">
+        <datalist id="profesoresList"></datalist>
+        <span class="depto-badge unknown" id="deptoBadge" style="display:none;"></span>
+      </div>
+      <div class="field">
+        <label for="fTelefono">Teléfono de contacto</label>
+        <input type="tel" id="fTelefono" placeholder="600 000 000">
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-label">Preferencias en el horario</p>
+    <p class="grid-help">Marca con <b style="color:var(--mark-x)">X</b> hasta 3 horas de preferencia máxima de <b>no permanencia</b> en el centro, y con <b style="color:var(--mark-zero)">0</b> hasta 2 horas de conveniencia (pero no preferencia máxima). Pulsa una celda para ciclar: vacío → X → 0 → vacío.</p>
+    <div class="pref-table-wrap">
+      <table class="pref-table">
+        <colgroup>
+          <col style="width:36px;">
+          <col><col><col><col><col>
+        </colgroup>
+        <thead>
+          <tr><th></th><th>L</th><th>M</th><th>X</th><th>J</th><th>V</th></tr>
+        </thead>
+        <tbody id="prefBody"></tbody>
+      </table>
+    </div>
+    <div class="counters">
+      <div class="counter x"><span class="dot"></span>X marcadas <span class="val" id="countX">0</span> / 3</div>
+      <div class="counter zero"><span class="dot"></span>Ceros marcados <span class="val" id="countZero">0</span> / 2</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-label">Participación en actividades del centro</p>
+    <div class="activ-list" id="activList"></div>
+  </div>
+
+  <div class="section">
+    <p class="section-label">Observaciones y sugerencias</p>
+    <textarea id="fObs" placeholder="Aquellos profesores que necesiten reserva de aula, u otras observaciones..."></textarea>
+  </div>
+
+  <div class="footer">
+    <button class="btn" id="saveNowBtn" type="button">Guardar ahora</button>
+    <span class="save-note" id="saveNote">Escribe tu nombre para empezar a guardar tus respuestas.</span>
+  </div>
+</div>
+
+<div class="admin-toggle"><a id="sheetLink" href="#" target="_blank" rel="noopener">Ver todas las respuestas (hoja de cálculo) →</a></div>
+
+<script>
+/* ======= CONFIGURACIÓN ======= */
+const APPS_SCRIPT_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+const SHEET_URL = 'PEGA_AQUI_TU_URL_DE_HOJA';
+/* ============================== */
+
+const DAYS = ['L','M','Mi','J','V'];
+const DAY_LABELS = ['L','M','X','J','V'];
+const HOURS = ['1ª','2ª','3ª','4ª','5ª','6ª'];
+
+let pref = HOURS.map(() => ({L:'',M:'',Mi:'',J:'',V:''}));
+let actividadesSeleccionadas = new Set();
+let actividadesDisponibles = [];
+let nombreADepto = {};        // "Apellidos, Nombre" -> "Departamento"
+let nombreActualCargado = ''; // último nombre para el que se consultó Google Sheets
+
+const prefBody = document.getElementById('prefBody');
+const countXEl = document.getElementById('countX');
+const countZeroEl = document.getElementById('countZero');
+const nombreInput = document.getElementById('fNombre');
+const telefonoInput = document.getElementById('fTelefono');
+const obsInput = document.getElementById('fObs');
+const datalist = document.getElementById('profesoresList');
+const deptoBadge = document.getElementById('deptoBadge');
+const activList = document.getElementById('activList');
+const saveNote = document.getElementById('saveNote');
+const saveNowBtn = document.getElementById('saveNowBtn');
+
+// --- Preferencias ---
+function cycleMark(v){ return v===''?'X':v==='X'?'0':''; }
+function renderPref(){
+  prefBody.innerHTML = '';
+  HOURS.forEach((h, r) => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('td');
+    th.className = 'hour-label';
+    th.textContent = h;
+    tr.appendChild(th);
+    DAYS.forEach(d => {
+      const td = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const v = pref[r][d];
+      btn.className = 'mark-cell' + (v === 'X' ? ' x' : v === '0' ? ' zero' : '');
+      btn.textContent = v || '·';
+      btn.addEventListener('click', () => {
+        pref[r][d] = cycleMark(pref[r][d]);
+        renderPref();
+        scheduleSave();
+      });
+      td.appendChild(btn);
+      tr.appendChild(td);
+    });
+    prefBody.appendChild(tr);
+  });
+  let cx=0, cz=0;
+  pref.forEach(row => DAYS.forEach(d => {
+    if(row[d]==='X') cx++;
+    if(row[d]==='0') cz++;
+  }));
+  countXEl.textContent = cx;
+  countZeroEl.textContent = cz;
+  countXEl.className = 'val ' + (cx===3?'ok':cx>3?'bad':'');
+  countZeroEl.className = 'val ' + (cz===2?'ok':cz>2?'bad':'');
+}
+
+// --- Actividades ---
+function renderActividades(){
+  activList.innerHTML = '';
+  actividadesDisponibles.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'activ-item';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = 'act_' + a.id;
+    cb.checked = actividadesSeleccionadas.has(a.id);
+    cb.addEventListener('change', () => {
+      if(cb.checked) actividadesSeleccionadas.add(a.id);
+      else actividadesSeleccionadas.delete(a.id);
+      scheduleSave();
+    });
+    const label = document.createElement('label');
+    label.htmlFor = cb.id;
+    label.textContent = a.nombre;
+    row.appendChild(cb);
+    row.appendChild(label);
+    row.addEventListener('click', (e) => { if(e.target !== cb) cb.click(); });
+    activList.appendChild(row);
+  });
+}
+
+// --- Departamento automático a partir del nombre ---
+function actualizarDeptoBadge(){
+  const nombre = nombreInput.value.trim();
+  const depto = nombreADepto[nombre.toLowerCase()];
+  if(depto){
+    deptoBadge.textContent = depto;
+    deptoBadge.className = 'depto-badge';
+    deptoBadge.style.display = 'inline-block';
+  } else if(nombre){
+    deptoBadge.textContent = 'Departamento no identificado';
+    deptoBadge.className = 'depto-badge unknown';
+    deptoBadge.style.display = 'inline-block';
+  } else {
+    deptoBadge.style.display = 'none';
+  }
+}
+
+// --- Guardado local + sincronización con Google Sheets ---
+function storageKey(nombre){ return 'desiderata_' + nombre.trim().toLowerCase(); }
+
+function estadoActual(){
+  const nombre = nombreInput.value.trim();
+  const depto = nombreADepto[nombre.toLowerCase()] || '';
+  return {
+    nombre: nombre,
+    departamento: depto,
+    telefono: telefonoInput.value.trim(),
+    preferencias: pref,
+    preferenciasTexto: summarizePref(pref),
+    actividades: Array.from(actividadesSeleccionadas),
+    observaciones: obsInput.value.trim()
+  };
+}
+
+function guardarLocal(){
+  const nombre = nombreInput.value.trim();
+  if(!nombre) return;
+  try{ localStorage.setItem(storageKey(nombre), JSON.stringify(estadoActual())); }catch(e){}
+  try{ localStorage.setItem('desiderata_ultimo_nombre', nombre); }catch(e){}
+}
+
+function cargarLocal(nombre){
+  try{
+    const raw = localStorage.getItem(storageKey(nombre));
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+
+function aplicarEstado(estado){
+  if(!estado) return;
+  pref = estado.preferencias && estado.preferencias.length === HOURS.length ? estado.preferencias : HOURS.map(() => ({L:'',M:'',Mi:'',J:'',V:''}));
+  actividadesSeleccionadas = new Set(estado.actividades || []);
+  telefonoInput.value = estado.telefono || '';
+  obsInput.value = estado.observaciones || '';
+  renderPref();
+  renderActividades();
+}
+
+let saveTimeout = null;
+function scheduleSave(){
+  guardarLocal();
+  const nombre = nombreInput.value.trim();
+  if(!nombre){
+    saveNote.textContent = 'Escribe tu nombre para empezar a guardar tus respuestas.';
+    return;
+  }
+  saveNote.textContent = 'Cambios sin sincronizar…';
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(sincronizarConGoogle, 700);
+}
+
+function sincronizarConGoogle(){
+  const nombre = nombreInput.value.trim();
+  if(!nombre) return;
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PEGA_AQUI') === 0){
+    saveNote.textContent = 'Guardado solo en este navegador (falta configurar APPS_SCRIPT_URL).';
+    return;
+  }
+  saveNote.textContent = 'Guardando en Google Sheets…';
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(estadoActual())
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.status !== 'ok') throw new Error(data.message || 'Error desconocido del servidor.');
+    saveNote.textContent = 'Guardado en Google Sheets · ' + new Date().toLocaleTimeString('es-ES');
+  })
+  .catch(err => {
+    console.error(err);
+    saveNote.textContent = 'Error al guardar en Google Sheets: ' + err.message + ' (queda guardado en local)';
+  });
+}
+
+function cargarDesdeGoogle(nombre){
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('PEGA_AQUI') === 0) return;
+  saveNote.textContent = 'Consultando Google Sheets…';
+  fetch(APPS_SCRIPT_URL + '?nombre=' + encodeURIComponent(nombre))
+    .then(res => res.json())
+    .then(data => {
+      if(data.status !== 'ok') throw new Error(data.message || 'Error al consultar Google Sheets.');
+      if(nombreInput.value.trim() !== nombre) return; // el profesor ya cambió el nombre mientras tanto
+      if(data.registro){
+        aplicarEstado(data.registro);
+        guardarLocal();
+        saveNote.textContent = 'Se han cargado tus respuestas guardadas · ' + new Date().toLocaleTimeString('es-ES');
+      } else {
+        saveNote.textContent = 'No había respuestas previas guardadas para este nombre.';
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      saveNote.textContent = 'No se pudo conectar con Google Sheets, mostrando copia local si existía.';
+    });
+}
+
+function onNombreConfirmado(){
+  const nombre = nombreInput.value.trim();
+  actualizarDeptoBadge();
+  if(!nombre || nombre === nombreActualCargado) return;
+  nombreActualCargado = nombre;
+  const local = cargarLocal(nombre);
+  if(local) aplicarEstado(local);
+  cargarDesdeGoogle(nombre);
+}
+
+nombreInput.addEventListener('change', onNombreConfirmado);
+nombreInput.addEventListener('blur', onNombreConfirmado);
+telefonoInput.addEventListener('input', scheduleSave);
+obsInput.addEventListener('input', scheduleSave);
+saveNowBtn.addEventListener('click', () => { clearTimeout(saveTimeout); sincronizarConGoogle(); });
+
+function summarizePref(pref){
+  if(!pref) return '';
+  const parts = [];
+  pref.forEach((row, i) => {
+    DAYS.forEach((d, di) => {
+      if(row[d] === 'X') parts.push(`${DAY_LABELS[di]}${HOURS[i]}:X`);
+      if(row[d] === '0') parts.push(`${DAY_LABELS[di]}${HOURS[i]}:0`);
+    });
+  });
+  return parts.join(', ');
+}
+
+// --- Carga de datos en paralelo ---
+Promise.all([
+  fetch('profesores_deptos.json').then(res => { if(!res.ok) throw new Error('No se pudo cargar profesores_deptos.json'); return res.json(); }),
+  fetch('actividades.json').then(res => { if(!res.ok) throw new Error('No se pudo cargar actividades.json'); return res.json(); })
+])
+.then(([profesoresDeptos, actividades]) => {
+  actividadesDisponibles = actividades;
+  Object.entries(profesoresDeptos).forEach(([depto, nombres]) => {
+    nombres.forEach(n => {
+      nombreADepto[n.toLowerCase()] = depto;
+      const opt = document.createElement('option');
+      opt.value = n;
+      datalist.appendChild(opt);
+    });
+  });
+
+  renderPref();
+  renderActividades();
+
+  // Si el navegador recuerda el último nombre usado, lo precarga
+  try{
+    const ultimo = localStorage.getItem('desiderata_ultimo_nombre');
+    if(ultimo){
+      nombreInput.value = ultimo;
+      onNombreConfirmado();
+    }
+  }catch(e){}
+})
+.catch(err => {
+  console.error(err);
+  saveNote.textContent = 'Error al cargar datos: ' + err.message;
+});
+
+const sheetLinkEl = document.getElementById('sheetLink');
+if(SHEET_URL && SHEET_URL.indexOf('PEGA_AQUI') !== 0){
+  sheetLinkEl.href = SHEET_URL;
+} else {
+  sheetLinkEl.style.display = 'none';
+}
+</script>
+
+</body>
+</html>
