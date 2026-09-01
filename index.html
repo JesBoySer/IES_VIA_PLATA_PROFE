@@ -417,7 +417,37 @@ const saveNote = document.getElementById('saveNote');
 const saveNowBtn = document.getElementById('saveNowBtn');
 
 // --- Preferencias ---
-function cycleMark(v){ return v===''?'X':v==='X'?'0':''; }
+const MAX_X = 1;
+const MAX_ZERO = 2;
+const MARK_ORDER = ['', 'X', '0'];
+
+// Cuenta X y 0 actuales en toda la tabla, excluyendo opcionalmente una celda (r,d)
+// para poder evaluar transiciones sin contar el propio valor que se va a sustituir.
+function countMarks(excludeR, excludeD){
+  let cx = 0, cz = 0;
+  pref.forEach((row, r) => DAYS.forEach(d => {
+    if (r === excludeR && d === excludeD) return;
+    if (row[d] === 'X') cx++;
+    if (row[d] === '0') cz++;
+  }));
+  return { cx, cz };
+}
+
+// Ciclo vacío → X → 0 → vacío, saltando cualquier estado que supere el máximo
+// permitido (MAX_X / MAX_ZERO). El vacío nunca se descarta, así que el ciclo
+// siempre termina en un valor válido.
+function nextMark(r, d){
+  const v = pref[r][d];
+  const { cx, cz } = countMarks(r, d);
+  const idx = MARK_ORDER.indexOf(v);
+  for (let i = 1; i <= MARK_ORDER.length; i++) {
+    const candidate = MARK_ORDER[(idx + i) % MARK_ORDER.length];
+    if (candidate === 'X' && cx >= MAX_X) continue;
+    if (candidate === '0' && cz >= MAX_ZERO) continue;
+    return candidate;
+  }
+  return '';
+}
 function renderPref(){
   prefBody.innerHTML = '';
   HOURS.forEach((h, r) => {
@@ -434,7 +464,7 @@ function renderPref(){
       btn.className = 'mark-cell' + (v === 'X' ? ' x' : v === '0' ? ' zero' : '');
       btn.textContent = v || '·';
       btn.addEventListener('click', () => {
-        pref[r][d] = cycleMark(pref[r][d]);
+        pref[r][d] = nextMark(r, d);
         renderPref();
         scheduleSave();
       });
