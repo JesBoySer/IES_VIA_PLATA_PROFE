@@ -3,5 +3,6 @@
   { "id": "proyectos", "nombre": "Proyectos centro (1 hora)" },
   { "id": "erasmus_actividades", "nombre": "Proyecto Erasmus+ (participación Actividades)" },
   { "id": "erasmus_viajar", "nombre": "Proyecto Erasmus+ (participación en Viajes)" },
+  { "id": "biblioteca", "nombre": "Biblioteca" },
   { "id": "deportivas", "nombre": "Actividades deportivas del centro" }
 ]
